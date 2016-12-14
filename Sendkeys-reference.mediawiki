@@ -1,0 +1,207 @@
+
+===Sendkeys sheets===
+
+* Create a sendkeys sheet by going to Sendkeys... => New sendkeys sheet.
+
+====Example====
+
+Cell A2 determines the application to which keystrokes will be sent (Notepad in this case). The most recently used application with a title part of which matches the value here will be used. 
+
+Cell B2 is an overall speed setting. 1 is the default, 0 is fast, 2 quite slow, 3 very slow and so on. Decimals are allowed (e.g. 0.5).
+
+Row 4 contains parameters. In this case we type send "hello", then press tab, then the first value from the selected row(s) , then a short pause, then the next value, then a long pause, then we press enter.
+
+Before running we enter values (data) in rows 6 on and select the rows which we wish to run the macro for (it does not matter if all or only part of a row is selected). In the above example "Mr" will be sent for the first "*DVAL" in the parameters, "Jones" for the second, and then on the second run "Mr" and "Smith", then finally "and" and "Good evening".
+
+To execute we would check that a notepad session is open and press run. DO NOT DO ANYTHING WHEN THE MACRO IS RUNNING! 
+
+====Buttons====
+
+*Press run to run the sendkeys macro. 
+
+====Parameters====
+
+Row two of the sendkeys sheet contains the parameters.
+
+*The first parameter specifies the appliation to which data should be sent 
+*The second specifies the speed of running (0=fastest, 1=reasonable speed; decimals allowed). 
+*Subsequent parameters specify the keys to be sent. The following options are available:
+
+{|Border = "1" cellspacing = "0"
+|+ Gsendkeys paramenters
+!Parameter
+!Funcation
+|-
+|*DVAL
+| Typed value
+|- 
+|*VAL
+|Value passed via clipboard
+|- 
+|*LVAL 
+|Leftmost character of value
+|- 
+|%LVAL 
+|Value padded with % characters (wildcards)
+|- 
+|*GETVAL
+|Copies value from the target application to the current data cell
+|- 
+|*SP (or "*SPAUSE")
+|Short pause
+|- 
+|*P (or "*PAUSE")
+|Medium pause
+|- 
+|*LP (or "*LPAUSE")
+|Long pause
+|- 
+|*BACK
+|Move back a value
+|- 
+|*FORWARD
+|Move forward a value
+|- 
+|*BACK(''n'')
+|Move back ''n'' values
+|- 
+|*FORWARD(''n'')
+|Move forward ''n'' values
+|-
+|*TODAY
+|Send today's date (e.g. 01-jan-2007)
+|- 
+|*YESTERDAY
+|Send yesterday's date (e.g. 31-dec-2007)
+|- 
+|*LABEL(''labelname'')
+|Define a label
+|- 
+|*GOTO(''labelname'')
+|Goto a label defined by *LABEL(''labelname'')
+|- 
+|*LOOP
+|Start loop
+|- 
+|*ENDLOOP
+|This marks the end of a loop. The current parameter will return to the previous cell with "*LOOP" in it. Put a *ENDLOOP value in the data to specify when the loop should end. Typically this construct is used to send an unknown number of values (e.g. for a subform).
+|- 
+|*LOOP(x)
+|Start a loop with a fixed number of repetitions. Use an *ENDLOOP parameter to mark the end of the loop. Loop will end after x repeitions (or if an *ENDLOOP value is found first).
+|-
+|*IF(''firstvalue''<nowiki>|</nowiki>''firstparameter''<nowiki>|</nowiki>''secondvalue''<nowiki>|</nowiki>''secondparameter''<nowiki>|</nowiki>[...]<nowiki>|</nowiki>''elseparameter'')
+|IF clause. If the value in the current cell is ''firstvalue'', then use parameter ''firstparameter'', and similarly with any number of other parameters. If none of the values match, use the optional ''elseparameter''. E.g.<nowiki> *IF(Y}|N|) or *IF(H|hello|G|goodbye|*DVAL) or *IF(1|*CP1A|5|*CP5A|*FORWARD)</nowiki>. You can also specify LEN=x or LEN>x or LEN<x for the values to check the length of a value rather than the value itself. E.g. <nowiki>*IF(LEN<10|{tab}|)</nowiki>
+|-
+|*IFPREV(''firstvalue''<nowiki>|</nowiki>''firstparameter''<nowiki>|</nowiki>''secondvalue''<nowiki>|</nowiki>''secondparameter''<nowiki>|</nowiki>[...]<nowiki>|</nowiki>''elseparameter'')
+|As with IF clause above, except that the previous data cell is used rather than the current one. E.g. <nowiki>*IFPREV(LEN<10|{tab}|)</nowiki>
+|-
+|*WK
+|Interrupt execution (displays a messagebox. Execution starts again when OK is pressed)
+|-
+|*END
+|End execution
+|}
+
+{|Border = "1" cellspacing = "0"
+|+ Gsendkeys VB sub / function calls
+!Parameter
+!Funcation
+|- 
+|*CALL(''methodname'')
+|E.g. ''*CALL(getValue)'' Call a sub defined in the sendkeysFuncs class module. Used to include ad-hoc VBA code in the sendkeys macro. It's not possible to specify parameters, so if you need to call a parameterised sub you'll need to define a calling sub with the parameters in it.
+|- 
+|*SENDFUNC(''methodname'')
+|E.g. ''*SENDFUNC(getValue)'' Similar to *Call, except that the value returned by a function call is sent to the target app.
+|}
+
+{|Border = "1" cellspacing = "0"
+|+ Gsendkeys mouse parameters
+!Parameter
+!Funcation
+|-
+|*SETPOS(x,y)
+|Set cursor position for mouse click. E.g. *SETPOS(200,200). This is set relative to the screen and not the active window, so be careful (probably best to maximise the target app)
+|-
+|*LEFTCLICK
+|Send left mouse click
+|-
+|*RIGHTCLICK
+|Send right mouse click
+|-
+|*DOUBLELEFTCLICK
+|Send double left mouse click
+|-
+|*DOUBLERIGHTCLICK
+|Send double right mouse click
+|}
+
+'''Note that it's best to avoid using the mouse where possible.''' Look for Alt-key shortcuts or use tab and enter to navigate
+
+{|Border = "1" cellspacing = "0"
+|+ Gsendkeys datacell / paramenters changing parameters
+!Parameter
+!Funcation
+|-
+|*C2
+|Send the value of the second cell in the data row (change the number as appropriate)
+|-
+|*CC2
+|Set the current data cell to be the second cell in the row (the value isn't sent though - this needs to be done separately)
+|- 
+|*CP2
+|Set the current parameter to be the second parameter
+|- 
+|*CPB2
+|Set the current parameter to be the parameter two previous
+|- 
+|*CPF2
+|Set the current parameter to be the parameter two forwards
+|}
+
+The above datacell / parameter changing parameters may have "A" specified after them to advance the current data cell by 1.
+E.g. *CPF2A will advance the current parameter by two and the current datacell by 1. This is useful, or rather necessary, in *IF clauses where otherwise you would get infinite regress.
+
+
+
+Normal characters are specified like this:
+
+e.g. "hello, I'm alive!"
+
+Special keys (e.g. enter, backspace, tab) can be specified using curly braces:
+
+ e.g. "{tab}"
+
+The number of times such a key should be sent can be specified too:
+
+ e.g. "{enter 2}"
+
+====Shift, control (ctrl) and alternate (alt)====
+
+Control (^), alternate (%) and shift (+) can be specified:
+
+{|
+| "^p" || Control P
+|- 
+| "+{f10}" || Shift F10
+|- 
+| "%j" || Alternate j
+|- 
+|}
+
+====Fieldnames====
+
+You can specify fieldnames in the fifth row. These are indicative only and do not affect the running of the macro.
+
+====Data====
+
+Rows six onward contain data.
+
+One special values is allowed here:
+
+ *ENDLOOP ends a loop
+
+(*END and *ENDNS are depreciated - used to end sub form entry, but the loop syntax is far better)
+
+====Saving====
+
+Either save the spreadsheet to preserve the macro, or use the "Save sendkeys macro definition" to save the definition (but not the data!) in an XML file. You can then reload the definitions using the load function.
